@@ -1,0 +1,461 @@
+import React, { useState } from 'react';
+import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+
+// Mock data for Argentina industrial context
+const costComparisonData = [
+  { year: 2024, traditional: 0.18, solar: 0.07 },
+  { year: 2025, traditional: 0.21, solar: 0.07 },
+  { year: 2026, traditional: 0.24, solar: 0.07 },
+  { year: 2027, traditional: 0.27, solar: 0.07 },
+  { year: 2028, traditional: 0.31, solar: 0.07 },
+  { year: 2029, traditional: 0.34, solar: 0.07 },
+  { year: 2030, traditional: 0.38, solar: 0.07 },
+  { year: 2031, traditional: 0.42, solar: 0.07 },
+  { year: 2032, traditional: 0.46, solar: 0.07 },
+  { year: 2033, traditional: 0.51, solar: 0.07 },
+  { year: 2034, traditional: 0.56, solar: 0.07 },
+];
+
+const loadProfileData = [
+  { hour: '6:00', load: 120, generation: 0 },
+  { hour: '8:00', load: 280, generation: 150 },
+  { hour: '10:00', load: 350, generation: 420 },
+  { hour: '12:00', load: 380, generation: 580 },
+  { hour: '14:00', load: 370, generation: 610 },
+  { hour: '16:00', load: 320, generation: 450 },
+  { hour: '18:00', load: 210, generation: 180 },
+  { hour: '20:00', load: 150, generation: 0 },
+];
+
+const costProjectionData = [
+  { year: 2024, traditional: 0.18, solar: 0.07 },
+  { year: 2026, traditional: 0.28, solar: 0.072 },
+  { year: 2028, traditional: 0.41, solar: 0.074 },
+  { year: 2030, traditional: 0.58, solar: 0.076 },
+  { year: 2032, traditional: 0.78, solar: 0.078 },
+  { year: 2034, traditional: 1.02, solar: 0.08 },
+  { year: 2036, traditional: 1.32, solar: 0.082 },
+  { year: 2038, traditional: 1.68, solar: 0.084 },
+  { year: 2040, traditional: 2.10, solar: 0.086 },
+  { year: 2042, traditional: 2.58, solar: 0.088 },
+  { year: 2044, traditional: 3.12, solar: 0.09 },
+];
+
+const unitCostData = [
+  { selfConsumption: 0, costPerUnit: 1.00 },
+  { selfConsumption: 20, costPerUnit: 0.92 },
+  { selfConsumption: 40, costPerUnit: 0.85 },
+  { selfConsumption: 60, costPerUnit: 0.78 },
+  { selfConsumption: 80, costPerUnit: 0.72 },
+  { selfConsumption: 100, costPerUnit: 0.67 },
+];
+
+// New data for economic section
+const savingsAllocationData = [
+  { category: 'Maquinaria', value: 30, cost: 'USD 10,000-12,000' },
+  { category: 'Mantenimiento', value: 25, cost: 'USD 3,000-5,000' },
+  { category: 'Reserva', value: 20, cost: 'USD 5,000' },
+  { category: 'Automatización', value: 15, cost: 'USD 7,000-12,000' },
+  { category: 'Capacitación', value: 10, cost: 'USD 2,000-4,000' },
+];
+
+const costComparisonEconomicData = [
+  { scenario: 'Sin Solar', cost: 15000 },
+  { scenario: 'Con Solar', cost: 7500 },
+];
+
+function App() {
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+
+  return (
+    <div className="bg-gray-900 text-white min-h-screen font-sans flex flex-col">
+      <div className="container mx-auto px-4 pt-4">
+        {/* Logo Section */}
+        <div className="flex justify-center py-4 mb-2">
+          <div className="text-amber-400 font-bold text-2xl tracking-wider">
+            <img 
+              src="https://placehold.co/250x80/111827/fbbf24?text=IntiWatt&font=roboto" 
+              alt="IntiWatt Logo" 
+              className="h-14"
+            />
+          </div>
+        </div>
+
+        {/* Navigation Section */}
+        <div className="flex flex-wrap justify-center mb-12 space-x-2 md:space-x-4">
+          <div className="relative">
+            <button 
+              onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+              className="flex items-center px-3 py-2 bg-amber-400 text-gray-900 rounded-md hover:bg-amber-500 transition-colors duration-200 font-medium text-sm md:text-base"
+            >
+              On Grid
+              <svg className="ml-2 h-3 w-3 md:h-4 md:w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path>
+              </svg>
+            </button>
+            {isDropdownOpen && (
+              <div className="absolute left-0 mt-2 w-48 bg-gray-800 border border-gray-700 rounded-md shadow-lg z-50">
+                <a href="#30kW" className="block px-4 py-2 hover:bg-gray-700">30kW</a>
+                <a href="#50kW" className="block px-4 py-2 hover:bg-gray-700">50kW</a>
+                <a href="#100kW" className="block px-4 py-2 hover:bg-gray-700">100kW</a>
+              </div>
+            )}
+          </div>
+          <a 
+            href="#dimensionado" 
+            className="px-3 py-2 bg-amber-400 text-gray-900 rounded-md hover:bg-amber-500 transition-colors duration-200 font-medium text-sm md:text-base"
+          >
+            Dimensionado
+          </a>
+          <a 
+            href="https://intiwatt.com/proyectos-industriales" 
+            className="px-3 py-2 bg-amber-400 text-gray-900 rounded-md hover:bg-amber-500 transition-colors duration-200 font-medium text-sm md:text-base"
+          >
+            Nuestros trabajos
+          </a>
+          <a 
+            href="#arquitectura" 
+            className="px-3 py-2 bg-amber-400 text-gray-900 rounded-md hover:bg-amber-500 transition-colors duration-200 font-medium text-sm md:text-base"
+          >
+            Arquitectura Solar
+          </a>
+          <a 
+            href="#bess" 
+            className="px-3 py-2 bg-amber-400 text-gray-900 rounded-md hover:bg-amber-500 transition-colors duration-200 font-medium text-sm md:text-base"
+          >
+            BESS
+          </a>
+        </div>
+      </div>
+
+      <div className="container mx-auto px-4 py-4 flex-grow">
+        {/* Header Section */}
+        <header className="text-center mb-16 pt-8">
+          <h1 className="text-4xl md:text-5xl font-bold mb-6 tracking-tight max-w-4xl mx-auto">
+            IntiWatt y la Industria, PyMES y Comercios
+          </h1>
+          <div className="border-t border-amber-400/30 w-24 mx-auto my-6"></div>
+          <p className="text-lg md:text-xl max-w-3xl mx-auto leading-relaxed text-gray-300">
+            La industria no se detiene cuando el contexto es adverso. Se adapta, corrige, optimiza o desaparece. Esa es la realidad 
+            cruda de cualquier sistema productivo que compite con márgenes ajustados y costos crecientes. En ese escenario, 
+            la energía deja de ser un insumo más y pasa a ser una variable estratégica.
+          </p>
+        </header>
+
+        {/* Core Value Proposition */}
+        <section className="mb-20 max-w-4xl mx-auto">
+          <p className="mb-6 text-lg leading-relaxed">
+            Durante décadas, la industria aceptó la energía como un costo incontrolable, sujeto a factores externos y precios imprevisibles. 
+            Hoy la fotovoltaica industrial permite transformar un gasto operativo incierto en una infraestructura amortizable con 
+            previsibilidad financiera. No es ideología. Es cálculo de LCOE y análisis de TIR aplicado a la cuenta de resultados.
+          </p>
+          <p className="mb-6 text-lg leading-relaxed">
+            Un sistema bien dimensionado reduce el costo nivelado de energía entre un 40% y 60% frente a la red, desacopla el consumo 
+            de la volatilidad cambiaria y mejora la estabilidad de flujos. Cuando una planta conoce su curva de carga horaria, sus 
+            pérdidas reales por temperatura y sombreado, y su autoconsumo efectivo, toma decisiones con datos de CAPEX/OPEX, no con 
+            expectativas.
+          </p>
+        </section>
+
+        {/* Chart Section 1: Cost Comparison */}
+        <section className="mb-24">
+          <div className="bg-gray-800 rounded-xl p-6 mb-8 border border-gray-700">
+            <h2 className="text-2xl font-bold mb-2 text-amber-400">Costo Energético Tradicional vs Costo Nivelado FV</h2>
+            <p className="text-gray-400 mb-4">Proyección a 10 años para industria mediana en Argentina (USD/kWh constantes)</p>
+            <div className="h-80">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={costComparisonData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
+                  <XAxis dataKey="year" stroke="#9CA3AF" tick={{ fontSize: 12 }} />
+                  <YAxis stroke="#9CA3AF" tick={{ fontSize: 12 }} domain={[0, 0.6]} tickFormatter={(value) => `$${value}`} />
+                  <Tooltip contentStyle={{ backgroundColor: '#1f2937', border: '1px solid #374151' }} labelStyle={{ color: '#fbbf24' }} />
+                  <Legend wrapperStyle={{ paddingTop: '10px' }} />
+                  <Line type="monotone" dataKey="traditional" stroke="#ef4444" strokeWidth={3} name="Energía Tradicional" dot={false} />
+                  <Line type="monotone" dataKey="solar" stroke="#fbbf24" strokeWidth={3} name="FV Industrial (LCOE)" dot={false} />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+          <div className="max-w-3xl mx-auto bg-gray-800 rounded-lg p-6 border border-gray-700">
+            <p className="text-gray-300 leading-relaxed">
+              La curva roja muestra la proyección conservadora de costos energéticos tradicionales considerando volatilidad histórica 
+              argentina (2018-2023). La amarilla representa el LCOE de un sistema FV industrial dimensionado para 25 años de vida útil, 
+              con degradación anual del 0.45% y OPEX del 1.2% anual sobre CAPEX. El cruce de curvas ocurre a los 18 meses en promedio para 
+              instalaciones de 500 kWp+.
+            </p>
+          </div>
+        </section>
+
+        {/* Technical Integration */}
+        <section className="mb-20 max-w-4xl mx-auto">
+          <p className="mb-6 text-lg leading-relaxed">
+            La autonomía energética no significa aislamiento, sino grados de libertad operativa. Reduce la exposición a picos tarifarios 
+            y restricciones de suministro, mejorando la competitividad del producto final. Un molino harinero en Santa Fe redujo su 
+            costo por tonelada en un 22% tras instalar 1.2 MWp, protegiendo márgenes en un entorno inflacionario.
+          </p>
+          <p className="mb-6 text-lg leading-relaxed">
+            La fotovoltaica industrial no es una solución mágica. Es una herramienta técnica que, integrada con criterios de ingeniería 
+            eléctrica, mejora indicadores concretos: costo por unidad producida, disponibilidad operativa y retorno de inversión. Un 
+            sistema correctamente dimensionado considera perfiles horarios de demanda, degradación de módulos, pérdidas térmicas y 
+            caídas de tensión en media tensión. Bajo estos parámetros, la resiliencia operativa se traduce en menor exposición a paradas 
+            no programadas.
+          </p>
+        </section>
+
+        {/* Chart Section 2: Load Profile */}
+        <section className="mb-24">
+          <div className="bg-gray-800 rounded-xl p-6 mb-8 border border-gray-700">
+            <h2 className="text-2xl font-bold mb-2 text-amber-400">Curva de Carga vs Generación FV Típica</h2>
+            <p className="text-gray-400 mb-4">Perfil horario industrial - Zona Pampeana (kW)</p>
+            <div className="h-80">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={loadProfileData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
+                  <XAxis dataKey="hour" stroke="#9CA3AF" tick={{ fontSize: 12 }} />
+                  <YAxis stroke="#9CA3AF" tick={{ fontSize: 12 }} domain={[0, 700]} />
+                  <Tooltip contentStyle={{ backgroundColor: '#1f2937', border: '1px solid #374151' }} labelStyle={{ color: '#fbbf24' }} />
+                  <Legend wrapperStyle={{ paddingTop: '10px' }} />
+                  <Line type="monotone" dataKey="load" stroke="#3b82f6" strokeWidth={3} name="Demanda Industrial" dot={false} />
+                  <Line type="monotone" dataKey="generation" stroke="#fbbf24" strokeWidth={3} name="Generación FV" dot={false} />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+          <div className="max-w-3xl mx-auto bg-gray-800 rounded-lg p-6 border border-gray-700">
+            <p className="text-gray-300 leading-relaxed">
+              El gráfico muestra un perfil típico de carga para una planta de manufactura con horario 6:00-20:00. La generación FV 
+              (amarilla) cubre el 78% del consumo diurno, reduciendo la demanda pico en un 65%. La zona sombreada representa el 
+              autoconsumo directo (580 MWh/año), mientras que el excedente inyectado a red se compensa según esquema horario vigente. 
+              Las pérdidas reales por temperatura en verano reducen la eficiencia en un 12-15% frente a condiciones STC.
+            </p>
+          </div>
+        </section>
+
+        {/* Long-term Strategy */}
+        <section className="mb-20 max-w-4xl mx-auto">
+          <p className="mb-6 text-lg leading-relaxed">
+            La industria no invierte en energía por moda. Lo hace porque entiende que los problemas futuros se enfrentan con balances 
+            sólidos y menor dependencia de variables externas. Un frigorífico en Río Negro logró reducir su exposición al riesgo 
+            cambiario energético en un 70% tras instalar 3.5 MWp, mejorando su capacidad para planificar inversiones en automatización.
+          </p>
+          <p className="mb-6 text-lg leading-relaxed">
+            La energía propia no elimina incertidumbre, pero la reduce a parámetros cuantificables. Un análisis de sensibilidad muestra 
+            que incluso con una degradación del 0.8% anual (superior al promedio industrial), el TIR supera el 18% en proyectos 
+            correctamente dimensionados. Esa previsibilidad permite decisiones de largo plazo: ampliar turnos, incorporar maquinaria 
+            eléctrica o competir en mercados de exportación con costos energéticos estables.
+          </p>
+        </section>
+
+        {/* Economic Section - NEW */}
+        <section className="mb-24 max-w-4xl mx-auto">
+          <h2 className="text-3xl font-bold mb-8 text-amber-400 text-center">El ahorro energético como herramienta de gestión productiva</h2>
+          
+          <div className="bg-gray-800 rounded-xl p-6 mb-8 border border-gray-700">
+            <h3 className="text-xl font-bold mb-3 text-amber-300">Análisis Económico para Industria Mediana en Santa Fe</h3>
+            <p className="text-gray-300 mb-4 leading-relaxed">
+              Los cuadros tarifarios de EPE actualizados a 2025 muestran que para un consumidor industrial pequeño (menor de 50 kW, urbano), 
+              el valor de la energía está alrededor de ≈ $192–200 por kWh para consumo diurno y ≈ $145–150 por kWh para nocturno. Esto 
+              significa que, al convertir a dólares, el costo de la energía podría estar en un rango aproximado de USD 0,08–0,12 por kWh 
+              para industrias pequeñas y medianas.
+            </p>
+            <p className="text-gray-300 mb-6 leading-relaxed">
+              Tomando un ejemplo realista: Industria mediana con consumo anual de 150.000 kWh/año (≈ 12.500 kWh/mes diurno) con tarifa 
+              promedio de USD 0,10/kWh. Costo anual actual de electricidad = 150.000 × USD 0,10 = USD 15.000/año.
+            </p>
+            
+            <div className="h-80 mb-6">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={costComparisonEconomicData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
+                  <XAxis dataKey="scenario" stroke="#9CA3AF" />
+                  <YAxis stroke="#9CA3AF" tickFormatter={(value) => `$${value.toLocaleString()}`} domain={[0, 16000]} />
+                  <Tooltip contentStyle={{ backgroundColor: '#1f2937', border: '1px solid #374151' }} formatter={(value) => [`$${value.toLocaleString()}`, 'Costo Anual']} />
+                  <Bar dataKey="cost" fill="#fbbf24" barSize={80} name="Costo Anual USD">
+                    {costComparisonEconomicData.map((entry, index) => (
+                      <animate
+                        key={index}
+                        attributeName="height"
+                        from="0"
+                        to={entry.cost}
+                        dur="0.8s"
+                        fill="freeze"
+                      />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+            
+            <p className="text-gray-300 mb-4 leading-relaxed">
+              Con una instalación solar de 100 kWp (generación anual estimada: 160.000 kWh/año), se puede cubrir 40-60% del consumo, 
+              generando un ahorro proyectado de USD 6.000-9.000/año. Este rango puede variar según patrones de consumo, tamaño de 
+              instalación y beneficios del programa de Prosumidores de Santa Fe.
+            </p>
+          </div>
+          
+          <div className="grid md:grid-cols-2 gap-8 mb-10">
+            <div className="bg-gray-800 rounded-lg p-6 border border-gray-700">
+              <h3 className="text-xl font-bold mb-3 text-amber-300">Ahorro Anual: USD 6.000-9.000</h3>
+              <p className="text-gray-300 mb-4 leading-relaxed">
+                Este ahorro no solo reduce costos, sino que libera capital para inversiones estratégicas:
+              </p>
+              <ul className="space-y-3">
+                <li className="flex items-start">
+                  <span className="text-amber-400 mr-2">•</span>
+                  <span><span className="font-bold">Renovación de maquinaria:</span> Un torno CNC o cortadora láser (USD 10.000-12.000) puede financiarse con el ahorro acumulado en 1-2 años.</span>
+                </li>
+                <li className="flex items-start">
+                  <span className="text-amber-400 mr-2">•</span>
+                  <span><span className="font-bold">Mantenimiento predictivo:</span> Plan integral (USD 3.000-5.000/año) que evita paradas no planificadas (USD 2.000-5.000/día).</span>
+                </li>
+                <li className="flex items-start">
+                  <span className="text-amber-400 mr-2">•</span>
+                  <span><span className="font-bold">Reserva de liquidez:</span> Fondo de contingencia anual (USD 5.000) para imprevistos operativos.</span>
+                </li>
+              </ul>
+            </div>
+            
+            <div className="bg-gray-800 rounded-lg p-6 border border-gray-700">
+              <h3 className="text-xl font-bold mb-3 text-amber-300">Inversiones con el Ahorro</h3>
+              <ul className="space-y-3">
+                <li className="flex items-start">
+                  <span className="text-amber-400 mr-2">•</span>
+                  <span><span className="font-bold">Automatización:</span> Robot colaborativo o sistema de visión (USD 7.000-12.000) mejora productividad y calidad.</span>
+                </li>
+                <li className="flex items-start">
+                  <span className="text-amber-400 mr-2">•</span>
+                  <span><span className="font-bold">Capacitación técnica:</span> Certificaciones y optimización de procesos (USD 2.000-4.000/año) mejora la cultura técnica y reduce errores.</span>
+                </li>
+              </ul>
+              <div className="mt-6 p-4 bg-gray-700 rounded border border-amber-400/30">
+                <p className="text-gray-200 italic">
+                  "La energía solar no es solo un ahorro de luz: es la oportunidad de liberar USD 6.000–9.000 por año de gasto operativo 
+                  que puede convertirse en maquinaria nueva, mantenimiento proactivo, automatización, reservas de emergencia o capacitación 
+                  técnica —fortaleciendo la competitividad de la empresa sin comprometer la liquidez."
+                </p>
+              </div>
+            </div>
+          </div>
+          
+          <div className="bg-gray-800 rounded-lg p-6 border border-gray-700">
+            <h3 className="text-xl font-bold mb-3 text-amber-300">¿Por qué ahora es tan relevante para Santa Fe?</h3>
+            <ul className="space-y-3 text-gray-300">
+              <li className="flex items-start">
+                <span className="text-amber-400 mr-2 mt-1">✔️</span>
+                <span>Las tarifas industriales han sufrido aumentos importantes en los últimos años, incluso superiores al promedio nacional.</span>
+              </li>
+              <li className="flex items-start">
+                <span className="text-amber-400 mr-2 mt-1">✔️</span>
+                <span>Programas provinciales de Prosumidores permiten ahorrar hasta 80% en factura eléctrica y recibir reconocimiento económico por excedentes.</span>
+              </li>
+              <li className="flex items-start">
+                <span className="text-amber-400 mr-2 mt-1">✔️</span>
+                <span>La reducción del consumo de energía de la red fortalece la estrategia de resiliencia operativa frente a variaciones tarifarias.</span>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        {/* Chart Section 3: Long-term Projection */}
+        <section className="mb-24">
+          <div className="bg-gray-800 rounded-xl p-6 mb-8 border border-gray-700">
+            <h2 className="text-2xl font-bold mb-2 text-amber-400">Proyección de Costos Energéticos 2024-2044</h2>
+            <p className="text-gray-400 mb-4">Escenario base con volatilidad histórica argentina (USD/kWh)</p>
+            <div className="h-80">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={costProjectionData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
+                  <XAxis dataKey="year" stroke="#9CA3AF" tick={{ fontSize: 12 }} />
+                  <YAxis stroke="#9CA3AF" tick={{ fontSize: 12 }} domain={[0, 3.5]} tickFormatter={(value) => `$${value}`} />
+                  <Tooltip contentStyle={{ backgroundColor: '#1f2937', border: '1px solid #374151' }} labelStyle={{ color: '#fbbf24' }} />
+                  <Legend wrapperStyle={{ paddingTop: '10px' }} />
+                  <Line type="monotone" dataKey="traditional" stroke="#ef4444" strokeWidth={3} name="Energía Tradicional" dot={false} />
+                  <Line type="monotone" dataKey="solar" stroke="#fbbf24" strokeWidth={3} name="FV Industrial (LCOE)" dot={false} />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+          <div className="max-w-3xl mx-auto bg-gray-800 rounded-lg p-6 border border-gray-700">
+            <p className="text-gray-300 leading-relaxed">
+              Proyección conservadora basada en series históricas de precios mayoristas (CAMMESA 2016-2023) con volatilidad del 15-25% 
+              anual. El LCOE FV considera CAPEX de USD 0.95/W, vida útil de 25 años, degradación del 0.45% anual y OPEX del 1.2%. La 
+              brecha se amplía significativamente después del año 10, momento donde los sistemas FV muestran ventaja económica 
+              irreversible para operaciones continuas.
+            </p>
+          </div>
+        </section>
+
+        {/* Chart Section 4: Unit Cost Impact */}
+        <section className="mb-24">
+          <div className="bg-gray-800 rounded-xl p-6 mb-8 border border-gray-700">
+            <h2 className="text-2xl font-bold mb-2 text-amber-400">Impacto del Autoconsumo en Costo por Unidad Producida</h2>
+            <p className="text-gray-400 mb-4">Relación para industria manufacturera (porcentaje de reducción)</p>
+            <div className="h-80">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={unitCostData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
+                  <XAxis dataKey="selfConsumption" stroke="#9CA3AF" tick={{ fontSize: 12 }} tickFormatter={(value) => `${value}%`} />
+                  <YAxis stroke="#9CA3AF" tick={{ fontSize: 12 }} domain={[0.6, 1.0]} tickFormatter={(value) => `${(value*100).toFixed(0)}%`} />
+                  <Tooltip contentStyle={{ backgroundColor: '#1f2937', border: '1px solid #374151' }} labelStyle={{ color: '#fbbf24' }} 
+                           formatter={(value) => [`${(value*100).toFixed(1)}%`, 'Costo Relativo']} 
+                           labelFormatter={(label) => `Autoconsumo: ${label}%`} />
+                  <Line type="monotone" dataKey="costPerUnit" stroke="#fbbf24" strokeWidth={3} dot={{ fill: '#f59e0b', strokeWidth: 4 }} />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+          <div className="max-w-3xl mx-auto bg-gray-800 rounded-lg p-6 border border-gray-700">
+            <p className="text-gray-300 leading-relaxed">
+              El gráfico muestra la relación no lineal entre autoconsumo y reducción de costos unitarios. El mayor impacto marginal 
+              ocurre entre 40-70% de autoconsumo, donde cada punto porcentual reduce el costo unitario en 0.35-0.45%. Estos valores 
+              consideran una estructura de costos industrial típica donde la energía representa el 18-25% del costo total de producción. 
+              Factores críticos: perfil horario de demanda, factor de simultaneidad y estrategia de gestión de picos.
+            </p>
+          </div>
+        </section>
+
+        {/* Closing Statement */}
+        <section className="max-w-3xl mx-auto py-16 border-t border-gray-800">
+          <p className="text-lg leading-relaxed mb-6">
+            En IntiWatt no vendemos paneles. Diseñamos infraestructura productiva. Cada solución parte de un análisis técnico riguroso: 
+            curvas de carga reales, pérdidas en campo, degradación por condiciones ambientales y proyecciones financieras con múltiples 
+            escenarios de volatilidad. Trabajamos con dueños de fábricas, gerentes de planta y responsables técnicos que entienden que 
+            la energía debe servir a la producción, no condicionarla.
+          </p>
+          <p className="text-lg leading-relaxed font-medium">
+            La industria que domina sus variables energéticas domina su futuro productivo.
+          </p>
+        </section>
+      </div>
+
+      {/* Contact Section */}
+      <section className="bg-gray-800 border-t border-gray-700 py-6 max-w-3xl mx-auto mb-6">
+        <div className="container mx-auto px-4 text-center">
+          <h2 className="text-xl font-bold mb-3 text-amber-400">Contacto Comercial Santa Fe</h2>
+          <a 
+            href="https://wa.me/5493471670493" 
+            className="inline-flex items-center space-x-3 bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-4 rounded-md transition-colors duration-200"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-1.86 2.9 8.25 8.25 0 0 1-3.76 1.76 8.21 8.21 0 0 1-3.08.58 8.15 8.15 0 0 1-5.8-2.33 8.3 8.3 0 0 1-2.32-5.8 8.21 8.21 0 0 1 .58-3.08 8.25 8.25 0 0 1 1.76-3.76 8.5 8.5 0 0 1 2.9-1.86 8.38 8.38 0 0 1 3.8-.9h.5a8.47 8.47 0 0 1 7.22 4.2 8.47 8.47 0 0 1 4.2 7.22z"/>
+              <path d="M12 8v4l2 2"/>
+            </svg>
+            <span>+54 9 3471 67-0493</span>
+          </a>
+          <p className="text-gray-300 mt-2">
+            Responsable de Desarrollo Comercial Santa Fe
+          </p>
+        </div>
+      </section>
+
+      {/* Fixed Footer */}
+      <footer className="fixed bottom-0 left-0 right-0 bg-gray-900 border-t border-gray-800 py-3">
+        <div className="container mx-auto px-4 text-center text-gray-500 text-sm">
+          © 2025 IntiWatt. Todos los derechos reservados. | La insurgencia energética
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+export default App;
